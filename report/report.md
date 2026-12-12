@@ -40,13 +40,13 @@ The controlled test subset removes overlap with training/validation, excludes in
 
 ## Methods and Evaluation
 
-Four scikit-learn models are compared: Multinomial Naive Bayes, logistic regression, linear SVM and Ridge. They share a training-only word unigram/bigram vocabulary capped at 100,000 features with minimum document frequency two. NB uses counts; the other models use sublinear TF-IDF. Two parameter values per model are evaluated using validation macro-F1. Neither vocabulary/IDF nor model coefficients are fitted on validation or test data.
+Four scikit-learn models are compared: Multinomial Naive Bayes, logistic regression, linear SVM and Ridge. Each has its own explicit training cell. They share a training-only word unigram/bigram vocabulary capped at 100,000 features with minimum document frequency two. NB uses counts; the other models use sublinear TF-IDF. Hyperparameters are fixed defaults rather than tuned. Validation scores are reported separately. Neither vocabulary/IDF nor model coefficients are fitted on validation or test data. This compares simple fixed configurations, not each model's best achievable performance.
 
-Evaluation method one uses accuracy, macro-F1 and confusion matrices. Method two compares paired correctness using exact McNemar tests with Holm correction within each comparison family. A p-value does not establish linguistic causation or measure a difference in macro-F1. The official test has already been inspected in prior work; this is benchmark reproduction, not a blind holdout.
+Evaluation method one uses accuracy, macro-F1 and confusion matrices. Method two is one fixed exact McNemar comparison of SVM versus logistic regression on the controlled test subset. There is no family of multiple significance tests to correct. A p-value does not establish linguistic causation or measure a difference in macro-F1. The official test has already been inspected in prior work; this is benchmark reproduction, not a blind holdout.
 
-Topic models are trained separately on RO and MD, with validation from the same training region. Each is evaluated on both target regions. Transfer gaps compare cross-region and within-region predictions on the same target documents.
+Topic models use the same fixed configurations and are trained separately on RO and MD. Each is evaluated on both target regions. Transfer gaps compare cross-region and within-region predictions on the same target documents.
 
-The matched-data experiment additionally uses 3,402 unique, unambiguous training documents per region, with equal counts per topic. Validation excludes training overlap and ambiguous duplicates. Evaluation uses the balanced test subset, 924 documents per target region. Training-set filtering uses training labels only. Text lengths and publisher styles remain uncontrolled.
+The topic experiment uses 3,402 unique, unambiguous training documents per region, with equal counts per topic. Evaluation uses the balanced test subset, 924 documents per target region, excluding overlap with both original training and validation. Training-set filtering uses training labels only. Text lengths and publisher styles remain uncontrolled.
 
 ## Results
 
@@ -54,30 +54,30 @@ The matched-data experiment additionally uses 3,402 unique, unambiguous training
 
 | Model | Official accuracy | Official macro-F1 | Controlled accuracy |
 | --- | ---: | ---: | ---: |
-| Naive Bayes | 0.8881 | 0.8870 | 0.8853 |
-| Logistic regression | 0.9330 | 0.9321 | 0.9277 |
+| Naive Bayes | 0.8803 | 0.8793 | 0.8784 |
+| Logistic regression | 0.9176 | 0.9164 | 0.9129 |
 | Linear SVM | 0.9426 | 0.9419 | 0.9378 |
 | Ridge | 0.9392 | 0.9384 | 0.9344 |
 | Training-majority reference | 0.5410 | 0.3511 | 0.4944 |
 
-Linear SVM has the highest regional-classification point accuracy here. On the balanced test subset its accuracy is 0.8966, illustrating the effect of the evaluation composition. Unicode normalization alone yields controlled SVM accuracy 0.9374; limited source-marker removal yields 0.9284. The removal rule is not an exhaustive publisher-information filter.
+Linear SVM has the highest regional-classification point accuracy here. Its controlled accuracy is 0.9378, compared with logistic regression's 0.9129. The paired comparison has 174 texts correct only for SVM and 41 correct only for logistic regression. Source-marker removal and additional sensitivity experiments are not part of this simpler implementation.
 
 ### Matched-Data Topic Transfer
 
 | Model | MD-to-MD accuracy | RO-to-MD accuracy | RO-to-RO accuracy | MD-to-RO accuracy |
 | --- | ---: | ---: | ---: | ---: |
-| Naive Bayes | 0.8615 | 0.7403 | 0.8279 | 0.7121 |
-| Logistic regression | 0.8864 | 0.7478 | 0.8496 | 0.6818 |
-| Linear SVM | 0.8939 | 0.7619 | 0.8561 | 0.6991 |
-| Ridge | 0.8907 | 0.7684 | 0.8561 | 0.7002 |
+| Naive Bayes | 0.8571 | 0.6991 | 0.8063 | 0.7186 |
+| Logistic regression | 0.8799 | 0.7348 | 0.8366 | 0.7035 |
+| Linear SVM | 0.9015 | 0.7619 | 0.8517 | 0.7262 |
+| Ridge | 0.8994 | 0.7641 | 0.8561 | 0.7251 |
 
-Every model loses accuracy under cross-region transfer on this matched sample. The SVM loses 13.20 percentage points on MD target texts and 15.69 on RO target texts. These are target-fixed comparisons, not comparisons of two different test populations. All model metrics and paired comparisons are saved as CSV files.
+Every model loses accuracy under cross-region transfer on this matched sample. The SVM loses 13.96 percentage points on MD target texts and 12.55 on RO target texts. These are target-fixed comparisons, not comparisons of two different test populations. Model metrics, transfer gaps and the fixed paired comparison are saved as CSV files.
 
 ### Vocabulary and Collocations
 
-The lexical analysis balances training documents by topic and region and excludes ambiguous duplicate groups. It compares normalized token frequencies and frequent bigram candidates. Masked entities, removed source markers and sentence-ending punctuation act as boundaries; bigrams are not joined across those boundaries.
+The lexical analysis balances training documents by topic and region and excludes ambiguous duplicate groups. It compares normalized frequencies of alphabetic word tokens and frequent adjacent bigram candidates. Masked entities, numbers and punctuation act as boundaries; bigrams are not joined across those boundaries. Publisher markers are not automatically removed.
 
-The sampled MD texts contain 775,854 counted tokens and 42,562 types; RO texts contain 906,878 tokens and 49,392 types. Unequal token totals mean these type counts must not be interpreted as proof of greater lexical diversity. Per-million frequencies, training-model coefficients and context samples for `plan` and `proiect` are available in the saved results. Frequent bigrams are descriptive candidates, not statistically established collocations or universally regional expressions.
+The sampled MD texts contain 768,927 counted word tokens and 41,603 types; RO texts contain 906,018 word tokens and 48,536 types. Unequal token totals mean these type counts must not be interpreted as proof of greater lexical diversity. Per-million frequencies, training-model coefficients and context samples for `plan` and `proiect` are available in the saved results. Frequent bigrams are descriptive candidates, not statistically established collocations or universally regional expressions.
 
 ## Interpretation and Limitations
 

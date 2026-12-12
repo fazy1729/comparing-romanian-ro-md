@@ -36,13 +36,13 @@ The notebook saves metrics, ID-aligned predictions, comparisons and figures unde
 
 ## Experiments
 
-The four models are Multinomial Naive Bayes, logistic regression, linear SVM and Ridge. They share a training-only word unigram/bigram vocabulary; NB uses counts and the other three use TF-IDF. Two parameter values per model are compared on validation data. Models are not refitted on validation data.
+The four models are Multinomial Naive Bayes, logistic regression, linear SVM and Ridge. Each has its own explicit training cell. They share a training-only word unigram/bigram vocabulary; NB uses counts and the other three use TF-IDF. Model hyperparameters are fixed defaults, not tuned. Validation results are reported separately, and models are not refitted on validation data.
 
-Regional classification uses the official MOROCO splits. Topic classification trains separately on each region and evaluates both regions, producing RO-to-RO, RO-to-MD, MD-to-MD and MD-to-RO comparisons. Accuracy, macro-F1, confusion matrices and exact paired McNemar tests are reported. Holm correction is applied within each family of pairwise comparisons.
+Regional classification uses the official MOROCO splits. Accuracy, macro-F1 and confusion matrices compare all four models. One fixed paired comparison, SVM versus logistic regression, uses exact McNemar's test on the overlap-filtered test subset. No multiple-comparison correction is needed for that single test.
 
-Duplicate-overlap, topic-balanced and normalization/source-marker results are separate sensitivity analyses. The latter is a deliberately limited control, not a guarantee that all publisher information has been removed.
+Topic classification trains separately on each region and evaluates both regions, producing RO-to-RO, RO-to-MD, MD-to-MD and MD-to-RO comparisons. Training and evaluation document counts are matched by region and topic. Evaluation excludes overlap with the original training and validation sets. Text groups with conflicting region or topic labels are excluded within each controlled split before deduplication. Training filtering uses training labels only. Text lengths and publisher styles are not matched.
 
-A matched-data topic experiment uses equal training document counts in every region/topic group, excludes training-overlapping validation texts, and evaluates on a duplicate-filtered, topic-balanced test subset. Text groups with conflicting region or topic labels are excluded within each controlled split before deduplication. Training filtering uses training labels only. Training text lengths and publisher styles are still not matched.
+The remaining cells compare word frequencies, adjacent bigram candidates, logistic-regression features and contexts for `plan` and `proiect`. Masked entities and punctuation prevent bigrams from being joined across those boundaries. Publisher markers are not automatically removed.
 
 ## Data and limitations
 

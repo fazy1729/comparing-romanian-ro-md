@@ -1,4 +1,4 @@
-split,MD,RO
-train,9968,11751
-validation,2716,3205
-test,2719,3205
+,RO,MD
+train,11751,9968
+validation,3205,2716
+test,3205,2719
