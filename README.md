@@ -1,6 +1,6 @@
 # Comparing Romanian from Romania with Romanian from Moldova
  
-A local, notebook-based comparison of RO-origin and MD-origin Romanian news using MOROCO. The experiments compare four classical classifiers, cross-region topic transfer, vocabulary and collocations.
+A local, notebook-based comparison of RO-origin and MD-origin Romanian news using MOROCO. The experiments compare four classical classifiers, cross-region topic transfer and word frequencies.
  
 ## Run
  
@@ -12,7 +12,7 @@ source .venv/bin/activate
 python -m pip install -r requirements.txt
 ```
  
-Open `analysis.ipynb` in VS Code with the Python and Jupyter extensions, select `.venv/bin/python` as the kernel, and run the cells in order. The first run downloads the pinned MOROCO revision. Internet access is needed for that download, not for model training.
+Open `presentation.ipynb` in VS Code with the Python and Jupyter extensions, select `.venv/bin/python` as the kernel, and run the cells in order. The first run downloads the pinned MOROCO revision. Internet access is needed for that download, not for model training.
  
 To execute the entire notebook from a fresh kernel:
  
@@ -21,28 +21,28 @@ To execute the entire notebook from a fresh kernel:
 import nbformat
 from nbclient import NotebookClient
  
-notebook = nbformat.read("analysis.ipynb", as_version=4)
+notebook = nbformat.read("presentation.ipynb", as_version=4)
 NotebookClient(
     notebook,
     timeout=1800,
     kernel_name="python3",
     resources={"metadata": {"path": "."}},
 ).execute()
-nbformat.write(notebook, "analysis.ipynb")
+nbformat.write(notebook, "presentation.ipynb")
 PY
 ```
  
-The notebook saves metrics, ID-aligned predictions, comparisons and figures under `results/`. Raw data and the virtual environment are not committed.
+The notebook saves dataset sizes, metrics, predictions with document IDs, the McNemar comparison, topic-transfer scores, word frequencies and the confusion-matrix figure under `results/presentation/`. Raw data and the virtual environment are not committed.
  
 ## Experiments
  
-The four models are Multinomial Naive Bayes, logistic regression, linear SVM and Ridge. Each has its own explicit training cell. They share a training-only word unigram/bigram vocabulary; NB uses counts and the other three use TF-IDF. Model hyperparameters are fixed defaults, not tuned. Validation results are reported separately, and models are not refitted on validation data.
+The four models are Multinomial Naive Bayes, logistic regression, linear SVM and Ridge. Each has its own explicit training cell. They share a training-only word unigram/bigram vocabulary; NB uses counts and the other three use TF-IDF. Model hyperparameters are fixed defaults, not tuned. Validation accuracy is reported separately, and models are not refitted on validation data.
  
 Regional classification uses the official MOROCO splits. Accuracy, macro-F1 and confusion matrices compare all four models. One fixed paired comparison, SVM versus logistic regression, uses exact McNemar's test on the overlap-filtered test subset. No multiple-comparison correction is needed for that single test.
  
-Topic classification trains separately on each region and evaluates both regions, producing RO-to-RO, RO-to-MD, MD-to-MD and MD-to-RO comparisons. Training and evaluation document counts are matched by region and topic. Evaluation excludes overlap with the original training and validation sets. Text groups with conflicting region or topic labels are excluded within each controlled split before deduplication. Training filtering uses training labels only. Text lengths and publisher styles are not matched.
+Topic classification uses linear SVM only, with a separate TF-IDF vocabulary and model for each region. Each model is evaluated on both regions, producing RO-to-RO, RO-to-MD, MD-to-MD and MD-to-RO comparisons. Training and evaluation document counts are matched by region and topic. Evaluation excludes overlap with the original training and validation sets. Text groups with conflicting region or topic labels are excluded within each controlled split before deduplication. Training filtering uses training labels only. Text lengths and publisher styles are not matched.
  
-The remaining cells compare word frequencies, adjacent bigram candidates, logistic-regression features and contexts for `plan` and `proiect`. Masked entities and punctuation prevent bigrams from being joined across those boundaries. Publisher markers are not automatically removed.
+The last analysis compares word frequencies per million words in the matched training texts, with a separate look at `plan` and `proiect`. Only words with at least 20 occurrences are kept. Masked entities are excluded; publisher markers are not. Diacritics are not unified, so `în` and `in` are counted as different words. Because some texts are written without diacritics, the largest differences partly reflect spelling, not word choice.
  
 ## Data and limitations
  
@@ -76,7 +76,7 @@ Computational work on Romanian from Romania versus Romanian from Moldova starts 
 | Character CNN + squeeze-and-excitation (Butnaru and Ionescu, 2019) | 0.9299 | 0.9293 |
 | Linear SVM, word unigrams and bigrams (this notebook) | 0.9426 | 0.9419 |
  
-The gap between our SVM and the string kernel is about eight documents, so we treat the two results as equivalent, not as an improvement. The paper also reports lower topic scores across regions than within a region, and it lists spellings such as `sînt`, `cînd` and `pînă` among the strongest MD features. Both patterns appear in our notebook.
+The gap between our SVM and the string kernel is about eight documents, so we treat the two results as equivalent, not as an improvement. The paper also reports lower topic scores across regions than within a region, and it lists spellings such as `sînt`, `cînd` and `pînă` among the strongest MD features. Our notebook shows the same two patterns: topic accuracy drops across regions, and in the matched training texts `sînt` occurs 606 times in MD and 2 times in RO, `cînd` 328 and 4, `pînă` 345 and 1.
  
 This project does not introduce a new task or dataset. It adds an overlap-filtered test subset, topic transfer with matched document counts, and an exact McNemar test between two classifiers.
  
